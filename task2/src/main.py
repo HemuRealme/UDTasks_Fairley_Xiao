@@ -1,12 +1,12 @@
 """
-main.py — OKTI 编解码命令行工具与自测入口。
+OKTI 命令行工具。
 
 用法：
   python main.py encode  input.png|input.ppm [output.okti]
   python main.py decode  input.okti [output.png]
   python main.py selftest [image_dir]
 
-依赖：Pillow（用于 PNG/PPM 读写；OKTI 核心算法不依赖它）。
+PNG/PPM 读写用 Pillow，编解码算法在 okti.py 里。
 """
 
 import os
@@ -15,11 +15,10 @@ import sys
 
 from PIL import Image
 
-from okti import BLACK, MAX_INDEX, decode, encode
+from okti import BLACK, decode, encode
 
 
 def _read_rgb_image(path):
-    """读取 PNG/PPM 并返回 (pixels, width, height)。"""
     with Image.open(path) as image:
         image = image.convert("RGB")
         width, height = image.size
@@ -28,14 +27,12 @@ def _read_rgb_image(path):
 
 
 def _write_rgb_image(path, pixels, width, height):
-    """把 RGB 像素写出为 PNG；扩展名非 .png 时退回 PPM。"""
     image = Image.new("RGB", (width, height))
     image.putdata(pixels)
     image.save(path)
 
 
 def _encode_cli(args):
-    """处理 encode 子命令，返回退出码。"""
     if len(args) < 1 or len(args) > 2:
         print("usage: python main.py encode <image.png|image.ppm> [output.okti]")
         return 2
@@ -66,7 +63,6 @@ def _encode_cli(args):
 
 
 def _decode_cli(args):
-    """处理 decode 子命令，返回退出码。"""
     if len(args) < 1 or len(args) > 2:
         print("usage: python main.py decode <input.okti> [output.png]")
         return 2
@@ -92,7 +88,6 @@ def _decode_cli(args):
 
 
 def _self_test(image_dir):
-    """对内置样例与随机图像做往返自测，返回退出码。"""
     names = [
         "tiny.png", "pixels_small.png", "differences_small.png",
         "runs_short_small.png", "runs_long_small.png", "smallindices_small.png",
@@ -112,7 +107,6 @@ def _self_test(image_dir):
         text = encode(pixels, width, height)
         restored, rwidth, rheight = decode(text)
         ok = (restored == pixels and rwidth == width and rheight == height)
-        # A+ 变体：模拟任意位置缺换行/双字符换行
         compact = text.replace("\n", "")
         ok_compact = decode(compact)[0] == pixels
         status = "PASS" if ok and ok_compact else "FAIL"
@@ -135,7 +129,6 @@ def _self_test(image_dir):
         else:
             failed += 1
 
-    # 异常输入检查
     for label, text in [
         ("bad magic", "jpeg\n1 1\np000000\n"),
         ("bad size", "okti\n0 1\np000000\n"),
@@ -155,7 +148,6 @@ def _self_test(image_dir):
 
 
 def main():
-    """命令行入口：分发子命令。"""
     if len(sys.argv) < 2:
         print(__doc__)
         return 2
