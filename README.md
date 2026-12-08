@@ -2,9 +2,9 @@
 
 > 本仓库用于存放 UD Lab 的任务文件与相关代码。
 
-![GitHub repo size](https://img.shields.io/github/repo-size/Fairley-Xiao/UDTasks_Fairley_Xiao)
-![GitHub last commit](https://img.shields.io/github/last-commit/Fairley-Xiao/UDTasks_Fairley_Xiao)
-![GitHub license](https://img.shields.io/github/license/Fairley-Xiao/UDTasks_Fairley_Xiao)
+[GitHub repo size](https://img.shields.io/github/repo-size/Fairley-Xiao/UDTasks_Fairley_Xiao)
+[GitHub last commit](https://img.shields.io/github/last-commit/Fairley-Xiao/UDTasks_Fairley_Xiao)
+[GitHub license](https://img.shields.io/github/license/Fairley-Xiao/UDTasks_Fairley_Xiao)
 ## 简介
 
 UDTasks_Fairley_Xiao 是FairlyXiao在 UD Lab 中完成的各项任务的集合。该仓库旨在整理和保存实验代码、数据文件以及相关文档，方便学习和复现。
