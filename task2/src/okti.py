@@ -18,47 +18,64 @@ WRAP_LIMIT = 79
 
 
 def _initial_state():
+    """返回初始的 previous 像素和 seen 列表。"""
     return BLACK, [BLACK]
 
 
-def _remember(seen, color):
+def _remember(seen: list, color: tuple)-> None:
+    """将颜色添加到已见列表中，如果列表已满则移除最旧的颜色。"""
+    #seen列表用来储存已经使用过的像素，即用i字符串可调用。
     if color not in seen:
         seen.insert(0, color)
         if len(seen) > MAX_INDEX:
             seen.pop()
 
 
-def _h1(value):
+def _h1(value: int)-> str:
+    #十六进制数字转置
     return format(value, "x")
 
 
-def _h2(value):
+
+def _h2(value: int)-> str:
+    #十六进制二位数
     return format(value, "02x")
 
 
-def encode(pixels, width, height, wrap=WRAP_LIMIT):
+
+
+def encode(pixels: list, width: int, height: int, wrap=WRAP_LIMIT)-> str:
     """把 RGB 像素序列编码成 OKTI 文本。"""
     if width <= 0 or height <= 0:
+        #排除一些空图
         raise ValueError("width and height must be positive")
     if len(pixels) != width * height:
+        #排除像素数量不匹配的情况
         raise ValueError("pixel count does not match width*height")
 
-    previous, seen = _initial_state()
-    lines = ["okti", "%d %d" % (width, height)]
-    current = []
+    previous, seen = _initial_state()#先初始化，这是第0个像素以前的像素。
+    lines = ["okti", "%d %d" % (width, height)] #前两行用来标识OKTI格式和图像尺寸
+    current = []#当前行
     current_len = 0
 
-    def emit(token):
+    def emit(token: str)-> None:
+        '''该函数用于将编码后的token添加到当前行，并处理换行逻辑。
+        输入token: str，表示要添加的编码token。
+        如果当前行不为空，并且当前行长度加上新token的长度大于wrap限制，则将当前行加入lines列表，并重置current和current_len。
+        否则，将token添加到current，并更新current_len。
+        '''
+        #非局部变量声明，允许在嵌套函数中修改外部作用域的变量。
         nonlocal current, current_len
         if wrap > 0 and current and current_len + len(token) > wrap:
+            #if条件：如果当前行不为空，并且当前行长度加上新token的长度大于换行限制，则换行。
             lines.append("".join(current))
             current = []
             current_len = 0
         current.append(token)
         current_len += len(token)
 
-    count = len(pixels)
-    index = 0
+    count = len(pixels)#像素总数
+    index = 0#当前处理的像素索引
     while index < count:
         color = pixels[index]
 
@@ -71,6 +88,7 @@ def encode(pixels, width, height, wrap=WRAP_LIMIT):
             remaining = run
             while remaining > 0:
                 if remaining <= MAX_RUN_SHORT:
+                    #如果剩余的像素数小于等于最大短运行长度，则使用短运行编码。
                     emit("r" + _h1(remaining))
                     used = remaining
                 elif remaining <= MAX_RUN_LONG:
